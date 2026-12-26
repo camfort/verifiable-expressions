@@ -55,3 +55,11 @@ library:
   - Language.While.Syntax
   - Language.While.Syntax.Sugar
   - Language.While.Test
+
+tests:
+  spec:
+    main: Spec.hs
+    source-dirs: test
+    ghc-options: -Wall
+    dependencies:
+    - verifiable-expressions

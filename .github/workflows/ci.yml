@@ -40,11 +40,13 @@ jobs:
     strategy:
       fail-fast: false      # don't stop if one job (= GHC version) fails
       matrix:
-        cabal: ["3.4"]      # latest as of 2021-06-16
+        cabal: ["3.16"]
         ghc:
-        - "8.6.5"
-        - "9.2.4"
-        - "9.4.2"
+        - "9.0"
+        - "9.4"
+        - "9.8"
+        - "9.12"
+        - "9.14"
     env:
       # note that all flags must be passed to every command even when
       # irrelevant, else Cabal will trigger arbitrary rebuilds
@@ -70,7 +72,7 @@ jobs:
 
     - name: Setup Haskell build environment
       id: setup-haskell-build-env
-      uses: haskell/actions/setup@v1
+      uses: haskell-actions/setup@v2
       with:
         ghc-version: ${{ matrix.ghc }}
         cabal-version: ${{ matrix.cabal }}

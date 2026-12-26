@@ -1,5 +1,5 @@
 name: verifiable-expressions
-version: '0.6.4'
+version: '0.7.0'
 category: Language
 author: Bradley Hardy
 maintainer: madgenhetic@gmail.com
@@ -55,3 +55,11 @@ library:
   - Language.While.Syntax
   - Language.While.Syntax.Sugar
   - Language.While.Test
+
+tests:
+  spec:
+    main: Spec.hs
+    source-dirs: test
+    ghc-options: -Wall
+    dependencies:
+    - verifiable-expressions

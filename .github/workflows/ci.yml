@@ -28,6 +28,14 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-stack
 
+    # The test suite calls z3. Ubuntu's own package is much older than the SBV
+    # versions we test with, so use a pinned build from PyPI.
+    - name: Install Z3
+      run: |
+        python3 -m venv "$RUNNER_TEMP/z3"
+        "$RUNNER_TEMP/z3/bin/pip" install z3-solver==5.5.0.0
+        echo "$RUNNER_TEMP/z3/bin" >> "$GITHUB_PATH"
+
     - name: Install project dependencies
       run: stack --no-terminal test --only-dependencies
 
@@ -76,6 +84,14 @@ jobs:
       with:
         ghc-version: ${{ matrix.ghc }}
         cabal-version: ${{ matrix.cabal }}
+
+    # The test suite calls z3. Ubuntu's own package is much older than the SBV
+    # versions we test with, so use a pinned build from PyPI.
+    - name: Install Z3
+      run: |
+        python3 -m venv "$RUNNER_TEMP/z3"
+        "$RUNNER_TEMP/z3/bin/pip" install z3-solver==5.5.0.0
+        echo "$RUNNER_TEMP/z3/bin" >> "$GITHUB_PATH"
 
     - name: Freeze Cabal plan
       run: cabal freeze

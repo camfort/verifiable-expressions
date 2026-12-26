@@ -1,4 +1,4 @@
-## 0.6.4
+## 0.6.4 (26 Dec 2026)
 * Support SBV 11 to 14, which need GHC 9.8 or later (#9)
 * Cabal builds under GHC 9.14, which needs SBV 14.9
 * Allow containers 0.7 and 0.8

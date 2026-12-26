@@ -11,6 +11,7 @@ Programs that used to verify may now, correctly, fail to verify.
 * **Breaking:** `provePartialHoare` and `checkPartialHoare` report insufficiently
   annotated commands as the new `VerifierError` constructor
   `VEInsufficientAnnotations`, instead of throwing an `IOException`.
+* Export `throwQuery` from `Language.Verification`.
 * Add a test suite. It needs a `z3` executable.
 
 ## 0.6.4 (26 Dec 2026)

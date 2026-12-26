@@ -61,6 +61,9 @@ data VerifierError v
   -- ^ The same variable was used for two different symbol types
   | VESbvException String String
   -- ^ When running a query, SBV threw an exception
+  | VEInsufficientAnnotations
+  -- ^ The command is missing annotations that are needed to generate its
+  -- verification conditions
 
 deriving instance Show (VarKey v) => Show (VerifierError v)
 deriving instance Typeable (VarKey v) => Typeable (VerifierError v)
@@ -74,6 +77,9 @@ instance (Typeable v, l ~ VarKey v, Show l, Typeable l) =>
 
     VESbvException message (_ {- location -}) ->
       "exception from SBV:\n" ++ message
+
+    VEInsufficientAnnotations ->
+      "command not sufficiently annotated"
 
 newtype Verifier v a =
   Verifier

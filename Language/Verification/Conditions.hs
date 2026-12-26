@@ -220,8 +220,13 @@ ifVCs cmdVCs condToProp (precond, postcond, (cond, cmd1, cmd2)) = do
 
 -- | Generates verification conditions for a multi-branch if-then-else-...
 -- command.
+--
+-- A branch without a condition is an else branch. If there isn't one, it is
+-- possible that no branch is taken. The command then does nothing, so the
+-- precondition together with the negation of every branch condition has to imply
+-- the postcondition.
 multiIfVCs
-  :: (HMonad expr, Monad m)
+  :: (HMonad expr, MonadGenVCs expr v m)
   => (Triplet expr v cmd -> m ())
   -> (cond -> Prop (expr v) Bool)
   -> Triplet expr v [(Maybe cond, cmd)] -> m ()
@@ -235,7 +240,7 @@ multiIfVCs cmdVCs condToProp (precond, postcond, branches) = go precond branches
           go (precond' *&& pnot bc') rest
         Nothing -> do
           cmdVCs (precond', postcond, branchCmd)
-    go _ [] = return ()
+    go precond' [] = skipVCs (precond', postcond, ())
 
 
 -- | Generates verification conditions for a while loop.

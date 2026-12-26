@@ -8,11 +8,15 @@ import           Data.SBV                (SBV)
 
 import           Language.Expression.Prop
 import           Language.Verification
+import           Language.Verification.Core (throwQuery)
 
 import           Language.While.Hoare
 import           Language.While.Syntax
 
 
+-- | Check that the given Hoare partial correctness triple holds. If the command
+-- is not sufficiently annotated, running the query results in
+-- 'VEInsufficientAnnotations'.
 checkPartialHoare
   :: (VerifiableVar (WhileVar l), VarSym (WhileVar l) ~ SBV)
   => WhileProp l Bool
@@ -22,7 +26,7 @@ checkPartialHoare
 checkPartialHoare precond postcond cmd =
   do vcs <- case generateVCs precond postcond cmd of
               Just x  -> return x
-              Nothing -> fail "Command not sufficiently annotated"
+              Nothing -> throwQuery VEInsufficientAnnotations
 
      let bigVC = foldr (*&&) (plit True) vcs
 

@@ -48,7 +48,10 @@ generateVCs'
   :: (VerifiableVar (WhileVar l))
   => Triplet (HFree WhileOp) (WhileVar l) (AnnCommand l a) -> MonadGen l ()
 generateVCs' (precond, postcond, cmd) = case cmd of
-  CAnn (PropAnn prop _) command ->
+  CAnn (PropAnn prop _) command -> do
+    -- The annotation is a claim about the state before the command, so it has to
+    -- follow from the precondition before the command can rely on it.
+    tell [precond *-> prop]
     generateVCs' ((prop *&& precond), postcond, command)
 
   c@(CSeq _ _) -> do
@@ -81,6 +84,9 @@ generateVCs' (precond, postcond, cmd) = case cmd of
 -- sufficiently annotated.
 splitSeq :: AnnCommand l a -> Maybe (AnnSeq (HFree WhileOp) (WhileVar l) (AnnCommand l a))
 splitSeq = \case
+  -- Sequencing is associative. Nest to the left, so that an annotation at the
+  -- head of a nested sequence ends up directly after the command it follows.
+  CSeq c1 (CSeq c2 c3) -> splitSeq (CSeq (CSeq c1 c2) c3)
   CSeq c1 (CAnn (PropAnn midcond _) c2) ->
     do a1 <- splitSeq c1
        a2 <- splitSeq c2

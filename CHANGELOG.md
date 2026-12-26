@@ -1,3 +1,18 @@
+## Unreleased
+Programs that used to verify may now, correctly, fail to verify.
+
+* Soundness: `multiIfVCs` checks that the postcondition holds when no branch is
+  taken and there is no else branch. **Breaking:** it now needs a `MonadWriter`
+  instance to emit that condition, like the other generators, instead of `Monad`.
+* Soundness: `generateVCs` checks that an annotation at the head of a command
+  follows from the precondition, instead of assuming it.
+* `generateVCs` accepts annotated commands inside sequences nested to the right,
+  as in `a \\ (inv ^^^ while) \\ b`.
+* **Breaking:** `provePartialHoare` and `checkPartialHoare` report insufficiently
+  annotated commands as the new `VerifierError` constructor
+  `VEInsufficientAnnotations`, instead of throwing an `IOException`.
+* Add a test suite. It needs a `z3` executable.
+
 ## 0.6.4
 * Support SBV 11 to 14, which need GHC 9.8 or later (#9)
 * Cabal builds under GHC 9.14, which needs SBV 14.9

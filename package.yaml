@@ -1,5 +1,5 @@
 name: verifiable-expressions
-version: '0.6.3'
+version: '0.6.4'
 category: Language
 author: Bradley Hardy
 maintainer: madgenhetic@gmail.com
@@ -9,14 +9,14 @@ synopsis: An intermediate language for Hoare logic style verification.
 description:
   A typed intermediate language for Hoare logic style verification. It defines
   the intermediate language and combinators to interact it.
-tested-with:            GHC == 9.0, GHC == 9.2, GHC == 9.4, GHC == 9.6, GHC == 9.8, GHC == 9.10, GHC == 9.12
+tested-with:            GHC == 9.0, GHC == 9.2, GHC == 9.4, GHC == 9.6, GHC == 9.8, GHC == 9.10, GHC == 9.12, GHC == 9.14
 
 extra-source-files:
 - CHANGELOG.md
 
 dependencies:
 - base >=4.9 && <5
-- containers >=0.5.7 && <0.7
+- containers >=0.5.7 && <0.9
 - transformers >=0.5 && <0.7
 - mtl >=2.0 && <3
 - lens >=4.16.1 && <5.5
@@ -24,9 +24,14 @@ dependencies:
 - vinyl >=0.14.3 && <0.15
 
 when:
-- condition: impl(ghc >= 9.6)
+# SBV 14.9 is the first version that builds with GHC 9.14
+- condition: impl(ghc >= 9.14)
   dependencies:
-  - sbv >=10.0 && <11
+  - sbv >=14.9 && <15
+# SBV 11 and later need GHC 9.8
+- condition: impl(ghc >= 9.6) && impl(ghc < 9.14)
+  dependencies:
+  - sbv >=10.0 && <15
 - condition: impl(ghc < 9.6)
   dependencies:
   - sbv >=8.0 && <10

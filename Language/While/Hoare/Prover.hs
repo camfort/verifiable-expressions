@@ -8,7 +8,6 @@ import           Data.SBV                (SBV)
 
 import           Language.Expression.Prop
 import           Language.Verification
-import           Language.Verification.Core (throwQuery)
 
 import           Language.While.Hoare
 import           Language.While.Syntax

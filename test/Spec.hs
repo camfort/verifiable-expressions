@@ -9,7 +9,6 @@ import           Control.Exception                (SomeException, displayExcepti
                                                    evaluate, try)
 import           Control.Monad                    (unless)
 import           Control.Monad.Writer             (execWriterT)
-import           Data.List                        (isInfixOf)
 import           Data.SBV                         (AlgReal, isTheorem)
 import           System.Exit                      (exitFailure)
 import           System.IO                        (BufferMode (..), hSetBuffering,
@@ -48,6 +47,10 @@ tests =
 
   -- If commands without an else: when no branch is taken, the precondition has
   -- to imply the postcondition.
+  , multiIf "{T} (no branches) {x=5}" False
+      true []
+  , multiIf "{x=5} (no branches) {x=5}" True
+      xIs5 []
   , multiIf "{T} if y<0 then x:=5 {x=5}" False
       true [(Just yNeg, setX 5)]
   , multiIf "{T} if y<0 then x:=5 else if y>0 then x:=5 {x=5}" False
@@ -90,6 +93,10 @@ tests =
       ("z" .=. 1 \\ "y" .=. 3 \\ yNonNeg ^^^ loop \\ setX 5) xIs5
   , proves "{T} y:=3; (({y>=0} while ...; z:=1); x:=5) {x=5}" true
       ("y" .=. 3 \\ (yNonNeg ^^^ loop \\ "z" .=. 1) \\ setX 5) xIs5
+  , proves "{T} y:=3; {y>=0} (while ...; x:=5) {x=5}" true
+      ("y" .=. 3 \\ (yNonNeg ^^^ (loop \\ setX 5))) xIs5
+  , proves "{T} y:=3; ({y>=0} while ...; ({y>=0} while ...; x:=5)) {x=5}" true
+      ("y" .=. 3 \\ yNonNeg ^^^ loop \\ yNonNeg ^^^ loop \\ setX 5) xIs5
   , refutes "{T} y:=-3; ({y>=0} while ...; x:=5) {x=5}" true
       ("y" .=. (0 - 3) \\ yNonNeg ^^^ loop \\ setX 5) xIs5
   , refutes "{T} y:=3; ({y>=0} while ...; x:=1) {x=5}" true
@@ -145,8 +152,8 @@ unannotated :: String -> Cmd -> Test
 unannotated name cmd = Test ("not sufficiently annotated: " ++ name) $ do
   result <- provePartialHoare true true cmd
   return $ case result of
-    Left e | "not sufficiently annotated" `isInfixOf` displayException e -> Nothing
-    _      -> Just ("expected an annotation error, got " ++ showResult result)
+    Left VEInsufficientAnnotations -> Nothing
+    _ -> Just ("expected VEInsufficientAnnotations, got " ++ showResult result)
 
 expectResult :: Bool -> IO Result -> IO (Maybe String)
 expectResult expected action = do

@@ -18,6 +18,7 @@ module Language.Verification
   -- * The query monad
   , Query
   , query
+  , throwQuery
 
   -- * Verifiable variables
   , VerifiableVar(..)

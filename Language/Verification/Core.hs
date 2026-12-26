@@ -216,6 +216,7 @@ subVar newExpr targetVar thisVar =
 liftSymbolic :: Symbolic a -> Query v a
 liftSymbolic = Query . lift . lift
 
+-- | Abort a query with a 'VerifierError'.
 throwQuery :: (Exception (VerifierError v)) => VerifierError v -> Query v a
 throwQuery = liftIO . throwIO
 

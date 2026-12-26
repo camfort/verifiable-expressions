@@ -1,4 +1,4 @@
-## Unreleased
+## 0.7.0
 Programs that used to verify may now, correctly, fail to verify.
 
 * Soundness: `multiIfVCs` checks that the postcondition holds when no branch is
